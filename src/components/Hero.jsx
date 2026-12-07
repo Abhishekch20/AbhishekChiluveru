@@ -1,99 +1,100 @@
-import { HERO_CONTENT } from "../constants"
 import { motion } from "framer-motion"
-import { FaDownload } from "react-icons/fa"
+import { FiArrowRight, FiDownload } from "react-icons/fi"
+import { HERO_CONTENT } from "../constants"
+import portrait from "../assets/abhi-linkedin.webp"
 import resumeFile from "../assets/Abhishek_Chiluveru.Resume.pdf"
 
-const container = (delay) => ({
-    hidden: { y: 30, opacity: 0 },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: { duration: 0.5, delay: delay },
-    },
-});
+const ease = [0.22, 1, 0.36, 1]
+
+const rise = (delay) => ({
+    initial: { opacity: 0, y: 28 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease },
+})
+
+const tags = [
+    { label: "Shopify", className: "left-[3%] top-[30%]", delay: 0 },
+    { label: "WordPress", className: "right-[2%] top-[13%]", delay: 0.5 },
+    { label: "Custom websites", className: "right-[0%] top-[40%]", style: "float-tag-cobalt", delay: 1 },
+    { label: "Mobile apps", className: "left-[0%] top-[50%]", style: "float-tag-ink", delay: 1.5 },
+    { label: "Next.js", className: "right-[5%] top-[63%]", delay: 2 },
+    { label: "React Native", className: "left-[2%] top-[72%]", delay: 2.5 },
+]
 
 const Hero = () => {
     return (
-        <section id="home" className="relative isolate flex min-h-[90vh] scroll-mt-28 items-center overflow-hidden border-b border-neutral-900 bg-black pt-24 lg:min-h-[100vh] lg:pt-28">
-            <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_10%_12%,rgba(0,245,255,0.28),transparent_22%),radial-gradient(circle_at_86%_8%,rgba(124,58,237,0.45),transparent_28%),radial-gradient(circle_at_82%_82%,rgba(0,245,255,0.38),transparent_30%),radial-gradient(circle_at_10%_90%,rgba(168,85,247,0.35),transparent_28%)]" aria-hidden="true" />
-            <div className="absolute -left-24 -top-20 -z-10 h-80 w-[38rem] rounded-[48%] bg-black shadow-[0_0_0_2px_rgba(34,211,238,0.35)]" aria-hidden="true" />
-            <div className="absolute -right-32 -top-28 -z-10 h-80 w-[36rem] rounded-full bg-[linear-gradient(135deg,rgba(168,85,247,0.85),rgba(37,99,235,0.55))] blur-2xl" aria-hidden="true" />
-            <div className="absolute -bottom-36 left-1/2 -z-10 h-80 w-[44rem] -translate-x-1/2 rounded-full bg-[linear-gradient(135deg,rgba(168,85,247,0.75),rgba(34,211,238,0.75))] blur-xl" aria-hidden="true" />
-            <div className="absolute inset-0 -z-10 bg-black/35" aria-hidden="true" />
+        <section id="home" className="wrap scroll-mt-20 pb-10 pt-24 md:pt-28">
+            <motion.div {...rise(0)} className="mb-6 flex justify-center">
+                <span className="mono inline-flex items-center gap-2 rounded-full bg-ink px-3.5 py-1.5 text-xs text-paper">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-volt" />
+                    Available for projects
+                </span>
+            </motion.div>
 
-            <div className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-center px-6 py-16 text-center sm:px-10 lg:px-24">
-                <motion.div
-                    variants={container(0)}
-                    initial="hidden"
-                    animate="visible"
-                    className="w-full max-w-6xl px-2"
-                >
-                    <h1
-                        className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-x-2 text-[clamp(1.8rem,5vw,4.5rem)] uppercase leading-[1.15] sm:gap-x-3"
-                    >
-                        <span
-                            className="text-transparent"
-                            style={{
-                                WebkitTextStroke: "2px rgba(255,255,255,0.95)",
-                                textShadow: "1px 1px 0 rgba(255,255,255,0.55), -1px 0 0 rgba(255,255,255,0.35)",
-                            }}
+            <div className="card-volt relative overflow-hidden rounded-[28px]">
+                <div className="grid items-end lg:grid-cols-[1.1fr_1fr]">
+                    <div className="relative z-10 px-6 pb-10 pt-12 sm:px-10 lg:px-14 lg:pb-16 lg:pt-20">
+                        <motion.h1 {...rise(0.1)} className="display text-[clamp(2.5rem,5.4vw,4.6rem)]">
+                            <span className="sm:whitespace-nowrap">Stores that <span className="mark mark-ink">sell.</span></span>
+                            <br />
+                            <span className="sm:whitespace-nowrap">Websites that <span className="mark mark-blue">work.</span></span>
+                        </motion.h1>
+
+                        <motion.p {...rise(0.25)} className="mt-7 max-w-[34rem] text-[17px] leading-relaxed text-ink/80 sm:text-lg">
+                            {HERO_CONTENT}
+                        </motion.p>
+
+                        <motion.div {...rise(0.4)} className="mt-8 flex flex-wrap gap-3">
+                            <a href="#contact" className="btn btn-ink">
+                                Start a project <FiArrowRight />
+                            </a>
+                            <a href="#work" className="btn btn-ghost">See the work</a>
+                            <a href={resumeFile} download className="btn btn-ghost">
+                                <FiDownload /> Resume
+                            </a>
+                        </motion.div>
+                    </div>
+
+                    <div className="relative mx-auto h-[400px] w-full max-w-[540px] overflow-hidden sm:h-[480px] lg:h-[580px]">
+                        <motion.span
+                            initial={{ opacity: 0, scale: 0.9 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            transition={{ duration: 1, delay: 0.2, ease }}
+                            className="pointer-events-none absolute inset-x-0 top-6 select-none text-center text-[clamp(5.5rem,12vw,10.5rem)] font-extrabold leading-none tracking-[-0.06em] text-ink"
+                            aria-hidden="true"
                         >
-                            Abhishek
-                        </span>
-                        <span
-                            className="text-transparent"
-                            style={{
-                                WebkitTextStroke: "2px #8bff2a",
-                                textShadow: "1px 1px 0 rgba(255,255,255,0.55), -1px 0 0 rgba(255,255,255,0.35)",
-                            }}
-                        >
-                            Chiluveru
-                        </span>
-                    </h1>
+                            abhi
+                        </motion.span>
 
-                    <motion.h2
-                        variants={container(0.4)}
-                        initial="hidden"
-                        animate="visible"
-                        className="mx-auto mt-7 max-w-4xl text-xs font-medium uppercase tracking-[0.08em] text-neutral-500 sm:text-base lg:text-xl"
-                    >
-                        Shopify, WordPress & Full-Stack Developer
-                    </motion.h2>
+                        <motion.img
+                            src={portrait}
+                            alt="Abhishek Chiluveru"
+                            initial={{ opacity: 0, y: 40, x: "-50%" }}
+                            animate={{ opacity: 1, y: 0, x: "-50%" }}
+                            transition={{ duration: 1, delay: 0.35, ease }}
+                            className="absolute bottom-0 left-1/2 h-[76%] w-auto max-w-[105%] object-contain object-bottom"
+                        />
 
-                    <motion.p
-                        variants={container(0.8)}
-                        initial="hidden"
-                        animate="visible"
-                        className="mx-auto mt-7 max-w-3xl text-sm font-medium leading-7 text-neutral-400 sm:text-base"
-                    >
-                        {HERO_CONTENT}
-                    </motion.p>
+                        {tags.map((t) => (
+                            <motion.span
+                                key={t.label}
+                                initial={{ opacity: 0, scale: 0.8 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                transition={{ duration: 0.6, delay: 0.8 + t.delay * 0.25, ease }}
+                                className={`absolute z-10 ${t.className}`}
+                            >
+                                <span className={`bob float-tag ${t.style || ""}`} style={{ animationDelay: `${t.delay}s` }}>
+                                    {t.label}
+                                </span>
+                            </motion.span>
+                        ))}
 
-                    <motion.div
-                        variants={container(1.2)}
-                        initial="hidden"
-                        animate="visible"
-                        className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row"
-                    >
-                        <a
-                            href={resumeFile}
-                            download
-                            className="inline-flex items-center gap-3 rounded-lg bg-white px-6 py-3 text-sm font-black uppercase tracking-[0.08em] text-black transition hover:bg-neutral-200"
-                        >
-                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black text-xs text-white">
-                                <FaDownload />
-                            </span>
-                            Download Resume
-                        </a>
-
-                        <a
-                            href="#contact"
-                            className="inline-flex border border-cyan-300/70 px-9 py-4 text-sm font-bold text-white transition hover:border-cyan-200 hover:bg-cyan-300 hover:text-neutral-950"
-                        >
-                            Let&apos;s get in touch!
-                        </a>
-                    </motion.div>
-                </motion.div>
+                        <div className="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 name-badge rounded-xl whitespace-nowrap px-5 py-2.5 text-center shadow-lg">
+                            <p className="text-[15px] font-semibold leading-tight">Abhishek Chiluveru</p>
+                            <p className="mono name-badge-sub text-[11px]">freelance developer · remote worldwide</p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
     )

@@ -12,7 +12,7 @@ const projectCategories = [
 
 const Projects = () => {
     const [activeCategory, setActiveCategory] = useState("all");
-    const priorityProjects = ["Vellanki Foods", "Monrow", "Velza", "CCTV Bihar", "Medstown", "NewNet", "Moonglade", "RenewHouse", "Urban Psychotic"];
+    const priorityProjects = ["Vellanki Foods", "Monrow", "Velza", "CCTV Bihar", "NewNet", "Moonglade", "RenewHouse", "Urban Psychotic"];
     const orderedProjects = [...PROJECTS].sort((firstProject, secondProject) => {
         const firstIndex = priorityProjects.findIndex((title) => firstProject.title.includes(title));
         const secondIndex = priorityProjects.findIndex((title) => secondProject.title.includes(title));

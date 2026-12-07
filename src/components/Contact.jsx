@@ -1,156 +1,194 @@
-import React, { useState } from 'react'
-import { motion } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
+import { motion, useInView } from "framer-motion"
+import { FiSearch, FiCornerDownLeft } from "react-icons/fi"
+import { CONTACT, WEB3FORMS_KEY } from "../constants"
 
-const Contact = () => {
-    const [formData, setFormData] = useState({
-        name: '',
-        email: '',
-        message: '',
-    })
-    const [statusMessage, setStatusMessage] = useState('')
-    const [loading, setLoading] = useState(false)
+const ease = [0.22, 1, 0.36, 1]
+const QUESTION = "how do I hire abhishek?"
+const NEEDS = ["Mobile apps", "Shopify stores", "WordPress site", "WooCommerce", "Automation", "Voice agent"]
 
-    const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value,
-        })
+const SearchCard = () => {
+    const ref = useRef(null)
+    const inView = useInView(ref, { once: true, amount: 0.6 })
+    const [typed, setTyped] = useState("")
+    const [copied, setCopied] = useState(false)
+
+    useEffect(() => {
+        if (!inView) return
+        let i = 0
+        const t = setInterval(() => {
+            i += 1
+            setTyped(QUESTION.slice(0, i))
+            if (i >= QUESTION.length) clearInterval(t)
+        }, 45)
+        return () => clearInterval(t)
+    }, [inView])
+
+    const done = typed.length === QUESTION.length
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(CONTACT.email)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1800)
+        } catch {
+            window.location.href = `mailto:${CONTACT.email}`
+        }
     }
 
-    const handleSubmit = async (e) => {
+    return (
+        <div ref={ref}>
+            <div className="flex items-center gap-3 rounded-full border border-line bg-white px-5 py-3.5 shadow-sm">
+                <FiSearch className="text-muted" />
+                <span className="flex-1 text-lg">
+                    {typed}
+                    {!done && <span className="caret ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] bg-ink" />}
+                </span>
+                <FiCornerDownLeft className="text-muted" />
+            </div>
+
+            <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={done ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.6, ease }}
+                className="mt-3 rounded-2xl border border-line bg-white p-6"
+            >
+                <p className="mono text-xs text-cobalt">✦ Overview</p>
+                <p className="mt-3 text-xl leading-snug tracking-tight">
+                    Send a short brief about your business and what you need by email at{" "}
+                    <span className="bg-volt px-1">{CONTACT.email}</span>.
+                </p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                    <a href={`mailto:${CONTACT.email}`} className="btn btn-ghost !py-2.5 text-sm">Email</a>
+                    <button type="button" onClick={copy} className="btn btn-ghost !py-2.5 text-sm">
+                        {copied ? "Copied ✓" : "Copy email"}
+                    </button>
+                </div>
+            </motion.div>
+        </div>
+    )
+}
+
+const Field = ({ label, ...props }) => (
+    <label className="block">
+        <span className="text-sm text-ink/80">{label}</span>
+        <input {...props} className="mt-1.5 w-full rounded-lg border border-line bg-soft/60 px-3.5 py-3 text-[15px] outline-none transition focus:border-ink focus:bg-white" />
+    </label>
+)
+
+const BriefForm = () => {
+    const [form, setForm] = useState({ name: "", email: "", message: "" })
+    const [need, setNeed] = useState(NEEDS[0])
+    const [status, setStatus] = useState("")
+    const [loading, setLoading] = useState(false)
+
+    const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+    // If the form service can't be reached, open the visitor's email app with the brief filled in,
+    // so an enquiry is never lost.
+    const openMailFallback = () => {
+        const subject = encodeURIComponent(`Project enquiry: ${need} from ${form.name}`)
+        const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\nNeed: ${need}\n\n${form.message}`)
+        window.location.href = `mailto:${CONTACT.email}?subject=${subject}&body=${body}`
+    }
+
+    const onSubmit = async (e) => {
         e.preventDefault()
         setLoading(true)
-
+        setStatus("")
         try {
-            const response = await fetch("https://formsubmit.co/ajax/abhishekchiluveru1@gmail.com", {
+            if (!WEB3FORMS_KEY) throw new Error("Web3Forms access key is not set")
+            const res = await fetch("https://api.web3forms.com/submit", {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    Accept: "application/json",
-                },
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
                 body: JSON.stringify({
-                    ...formData,
-                    _subject: "New portfolio contact form message",
-                    _template: "table",
+                    access_key: WEB3FORMS_KEY,
+                    subject: `New portfolio enquiry: ${need} from ${form.name}`,
+                    from_name: "Portfolio contact form",
+                    replyto: form.email,
+                    name: form.name,
+                    email: form.email,
+                    need,
+                    message: form.message,
+                    botcheck: "",
                 }),
             })
-
-            if (!response.ok) {
-                throw new Error("FormSubmit request failed")
-            }
-
-            setStatusMessage('Message sent successfully!')
-            setFormData({ name: '', email: '', message: '' })
-        } catch (error) {
-            console.error('FAILED...', error)
-            setStatusMessage('Failed to send the message. Please try again.')
+            const data = await res.json().catch(() => ({}))
+            if (!res.ok || !data.success) throw new Error(data.message || `Request failed (${res.status})`)
+            setStatus("Message sent. I'll get back to you soon.")
+            setForm({ name: "", email: "", message: "" })
+        } catch (err) {
+            console.error("Contact form error:", err)
+            setStatus("Couldn't send through the form, so your email app is opening with the message ready to send.")
+            openMailFallback()
         } finally {
             setLoading(false)
         }
     }
 
     return (
-        <section id="contact" className="relative overflow-hidden scroll-mt-28 border-b border-neutral-900 px-6 py-20 md:px-12 lg:px-28">
-            <div className="absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(circle_at_25%_10%,rgba(34,211,238,0.14),transparent_34%),radial-gradient(circle_at_86%_18%,rgba(168,85,247,0.16),transparent_32%)]" aria-hidden="true" />
-
-            <div className="mx-auto max-w-6xl">
-                <motion.div
-                    whileInView={{ opacity: 1, y: 0 }}
-                    initial={{ opacity: 0, y: 36 }}
-                    transition={{ duration: 0.6 }}
-                    viewport={{ once: true, amount: 0.3 }}
-                    className="mb-14 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between"
-                >
-                    <div>
-                        <p className="mb-3 text-xs font-black uppercase tracking-[0.14em] text-cyan-300">
-                            Contact
-                        </p>
-                        <h1 className="text-3xl font-black uppercase tracking-[0.06em] text-white md:text-4xl">
-                            Let&apos;s Talk
-                        </h1>
-                    </div>
-                    <p className="max-w-xl text-sm leading-7 text-neutral-400">
-                        Send a project idea, freelance inquiry, or collaboration note. I&apos;ll get back to you soon.
-                    </p>
-                </motion.div>
-
-                <motion.form
-                    onSubmit={handleSubmit}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    initial={{ opacity: 0, y: 36 }}
-                    transition={{ duration: 0.55 }}
-                    viewport={{ once: true, amount: 0.25 }}
-                    className="grid gap-8 border-t border-white/15 pt-8 lg:grid-cols-2"
-                >
-                    <div className="border-b border-white/20 pb-4">
-                        <label className="block text-xs font-black uppercase tracking-[0.08em] text-neutral-500" htmlFor="name">
-                            Name
-                        </label>
-                        <input
-                            className="mt-4 w-full bg-transparent text-base text-white outline-none placeholder:text-neutral-700"
-                            type="text"
-                            name="name"
-                            value={formData.name}
-                            onChange={handleChange}
-                            required
-                            id="name"
-                            aria-label="Name"
-                            placeholder="Your name"
-                        />
-                    </div>
-
-                    <div className="border-b border-white/20 pb-4">
-                        <label className="block text-xs font-black uppercase tracking-[0.08em] text-neutral-500" htmlFor="email">
-                            Email
-                        </label>
-                        <input
-                            className="mt-4 w-full bg-transparent text-base text-white outline-none placeholder:text-neutral-700"
-                            type="email"
-                            name="email"
-                            value={formData.email}
-                            onChange={handleChange}
-                            required
-                            id="email"
-                            aria-label="Email"
-                            placeholder="you@example.com"
-                        />
-                    </div>
-
-                    <div className="border-b border-white/20 pb-4 lg:col-span-2">
-                        <label className="block text-xs font-black uppercase tracking-[0.08em] text-neutral-500" htmlFor="message">
-                            Query
-                        </label>
-                        <textarea
-                            className="mt-4 min-h-32 w-full resize-none bg-transparent text-base leading-7 text-white outline-none placeholder:text-neutral-700"
-                            name="message"
-                            value={formData.message}
-                            onChange={handleChange}
-                            required
-                            id="message"
-                            aria-label="Query"
-                            placeholder="Tell me what you want to build"
-                        />
-                    </div>
-
-                    <div className="flex flex-col gap-5 sm:flex-row sm:items-center lg:col-span-2">
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="w-fit rounded border border-cyan-300/70 px-8 py-4 text-sm font-black uppercase tracking-[0.08em] text-white transition hover:border-cyan-200 hover:bg-cyan-300 hover:text-neutral-950 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            {loading ? 'Sending' : 'Send'}
-                        </button>
-
-                        {statusMessage && (
-                            <p className="text-sm font-semibold text-neutral-400">
-                                {statusMessage}
-                            </p>
-                        )}
-                    </div>
-                </motion.form>
+        <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-white p-6 sm:p-8">
+            <p className="mono text-xs text-cobalt">Quick brief · takes 30 seconds</p>
+            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                <Field label="Your name" name="name" value={form.name} onChange={onChange} required autoComplete="name" />
+                <Field label="Email" type="email" name="email" value={form.email} onChange={onChange} required autoComplete="email" />
             </div>
-        </section>
+
+            <p className="mt-6 text-sm text-ink/80">What do you need?</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+                {NEEDS.map((n) => (
+                    <button
+                        key={n}
+                        type="button"
+                        onClick={() => setNeed(n)}
+                        aria-pressed={need === n}
+                        className={`rounded-full border px-3.5 py-1.5 text-sm transition ${
+                            need === n ? "name-badge border-transparent" : "border-line hover:border-ink"
+                        }`}
+                    >
+                        {n}
+                    </button>
+                ))}
+            </div>
+
+            <label className="mt-6 block">
+                <span className="text-sm text-ink/80">Tell me about the project</span>
+                <textarea
+                    name="message"
+                    value={form.message}
+                    onChange={onChange}
+                    required
+                    rows={4}
+                    className="mt-1.5 w-full resize-none rounded-lg border border-line bg-soft/60 px-3.5 py-3 text-[15px] outline-none transition focus:border-ink focus:bg-white"
+                />
+            </label>
+
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+                <button type="submit" disabled={loading} className="btn btn-blue disabled:opacity-60">
+                    {loading ? "Sending…" : "Send brief →"}
+                </button>
+                {status && <p className="text-sm text-muted">{status}</p>}
+            </div>
+        </form>
     )
 }
+
+const Contact = () => (
+    <section id="contact" className="wrap scroll-mt-20 pb-20">
+        <motion.h2
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.5 }}
+            transition={{ duration: 0.8, ease }}
+            className="h-sec"
+        >
+            Your turn to <span className="mark mark-lime">search.</span>
+        </motion.h2>
+        <div className="mt-12 grid items-start gap-6 lg:grid-cols-[1fr_1.15fr]">
+            <SearchCard />
+            <BriefForm />
+        </div>
+    </section>
+)
 
 export default Contact

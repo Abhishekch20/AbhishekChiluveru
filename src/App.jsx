@@ -1,33 +1,36 @@
-import Hero from "./components/Hero"
+import Intro from "./components/Intro"
 import Navbar from "./components/Navbar"
+import Hero from "./components/Hero"
+import Process from "./components/Process"
+import Work from "./components/Work"
+import MoreProjects from "./components/MoreProjects"
+import Services from "./components/Services"
 import About from "./components/About"
 import Technologies from "./components/Technologies"
-import Projects from "./components/Projects"
+import Faq from "./components/Faq"
 import Contact from "./components/Contact"
 import Footer from "./components/Footer"
-import ScrollToTop from "./components/ScrollToTop"
-import LocalSEO from "./components/LocalSEO"
 
 const App = () => {
-  return (
-    <div className="overflow-x-hidden text-neutral-300 antialiased selection:bg-cyan-300 selection:text-cyan-900">
-      <div className="fixed top-0 -z-10 h-full w-full">
-        <div className="absolute top-0 z-[-2] h-screen w-screen bg-neutral-950 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.3),rgba(255,255,255,0))]">
+    return (
+        // overflow-x: clip (not hidden) so the sticky horizontal work section keeps working
+        <div className="[overflow-x:clip]">
+            <Intro />
+            <Navbar />
+            <main>
+                <Hero />
+                <Process />
+                <Work />
+                <MoreProjects />
+                <Services />
+                <About />
+                <Technologies />
+                <Faq />
+                <Contact />
+            </main>
+            <Footer />
         </div>
-      </div>
-      <div className="container mx-auto px-8 ml-6 mr-6">
-      </div>
-      <Navbar />
-      <Hero />
-      <About />
-      <LocalSEO />
-      <Technologies />
-      <Projects />
-      <Contact />
-      <Footer />
-      <ScrollToTop />
-    </div>
-  )
+    )
 }
 
 export default App
